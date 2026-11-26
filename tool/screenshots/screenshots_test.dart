@@ -43,16 +43,16 @@ ApiClient _demoApi() => ApiClient(
       }),
     );
 
-/// Loads every image on screen (profile photos come from the demo API).
-Future<void> _loadImages(WidgetTester tester) async {
-  await tester.pump(const Duration(milliseconds: 300));
-  final context = tester.element(find.byType(Scaffold).last);
-  await tester.runAsync(() async {
-    for (final img in tester.widgetList<Image>(find.byType(Image))) {
-      await precacheImage(img.image, context, onError: (_, __) {});
+/// Profile photo URLs from the prefetched demo data.
+Iterable<ImageProvider> _photos() sync* {
+  for (final body in _responses.values) {
+    final j = jsonDecode(body) as Map<String, dynamic>;
+    final users = j['users'] as List? ?? [j];
+    for (final u in users) {
+      final url = (u as Map<String, dynamic>)['image'];
+      if (url is String && url.isNotEmpty) yield NetworkImage(url);
     }
-  });
-  await tester.pump(const Duration(milliseconds: 600));
+  }
 }
 
 void main() {
@@ -75,6 +75,7 @@ void main() {
 
   testWidgets('screenshot: crew list and worker details', (tester) async {
     usePhoneScreen(tester);
+    await warmImages(tester, _photos().toSet());
     final api = _demoApi();
     final name = await api.login('emilys', 'emilyspass');
     await tester.pumpWidget(MaterialApp(
@@ -83,13 +84,11 @@ void main() {
       home: CrewListScreen(api: api, userName: name),
     ));
     await tester.pumpAndSettle();
-    await _loadImages(tester);
     await capture(tester, 'crew_list');
 
     await tester.tap(find.byType(ListTile).at(1));
     await tester.pump();
     await tester.pumpAndSettle();
-    await _loadImages(tester);
     await capture(tester, 'crew_detail');
   });
 }
