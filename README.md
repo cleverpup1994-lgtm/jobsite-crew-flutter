@@ -7,6 +7,16 @@ I built it as a working sample of the kind of small app clients ask for: login a
 **Try it:** download `jobsite-crew.apk` from the [latest release](../../releases/latest) and sign in with the demo account
 `emilys` / `emilyspass`, or tap **Use demo account** on the sign-in screen.
 
+## Screenshots
+
+<p>
+<img src="docs/screenshots/crew_login.png" width="250" alt="Sign in">
+<img src="docs/screenshots/crew_list.png" width="250" alt="Crew list with search">
+<img src="docs/screenshots/crew_detail.png" width="250" alt="Worker details">
+</p>
+
+Rendered by CI from the real app and the DummyJSON demo API (`tool/screenshots`).
+
 ## Features
 
 - **Sign in and sign up** with form validation, a show/hide password toggle and friendly error messages
